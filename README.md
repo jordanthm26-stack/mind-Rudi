@@ -1,0 +1,122 @@
+# MIND by Rudi's vision — plateforme de formation
+
+Plateforme de préparation mentale pour jeunes basketteurs (13-16 ans) et leur famille.
+Interface en français, mode sombre, mobile d'abord avec une vraie mise en page ordinateur.
+
+## Ce qui est en place (version 0.1)
+
+| Domaine | État |
+|---|---|
+| Connexion email + mot de passe, sessions multi-appareils | ✅ |
+| Rôles `admin` / `famille`, contrôle côté serveur sur chaque page, action et API | ✅ |
+| Création des comptes famille par l'admin (mot de passe provisoire) | ✅ |
+| Première connexion : mot de passe personnel + consentement parental horodaté | ✅ |
+| Nommer / retirer un administrateur depuis l'interface (jamais moins d'un admin) | ✅ |
+| Cours > modules > leçons : création, modification, ordre, brouillon/publié, suppression | ✅ |
+| Envoi de vidéos (4 Go max) et de PDF vers un stockage privé, lecture par URL signée | ✅ |
+| Progression par leçon, reprise de la vidéo, « marquer comme terminée » | ✅ |
+| Fiche famille admin : progression, dernière connexion, notes privées, réinitialisation, suppression RGPD | ✅ |
+| Tableau de bord admin : familles, inactives, jamais connectées, contenus | ✅ |
+| Cohortes, calendrier et lives, rappels email, .ics | ⏳ phases 3-4 |
+| Paiement Stripe (comptant / 3 fois), Customer Portal | ⏳ phase 6 |
+| Lien magique et emails transactionnels (Resend) | ⏳ |
+| Export JSON des données d'une famille | ⏳ |
+
+## Pile technique
+
+- **Next.js 16** (App Router, Server Actions) + TypeScript strict + Tailwind CSS 4
+- **PostgreSQL** (Railway) — requêtes SQL explicites avec la librairie `postgres`, migrations versionnées dans `db/migrations/`
+- **Stockage S3** (bucket Railway, région Amsterdam) pour les vidéos et PDF, jamais publics
+- **bcryptjs** (mots de passe), **zod** (validation des entrées)
+- Polices auto-hébergées (`@fontsource`) : aucun appel à Google, aucun traceur
+
+> Choix par rapport au cahier des charges : Railway remplace Supabase + Vercel (demande du propriétaire).
+> L'authentification et le contrôle d'accès sont donc faits par l'application : toute lecture famille
+> passe par `src/lib/content.ts` (une seule règle : leçon, module et cours publiés) et toute action admin
+> commence par `requireAdmin()` (`src/lib/auth.ts`).
+
+## Arborescence
+
+```
+db/migrations/        SQL versionné (ne jamais modifier un fichier déjà déployé : en ajouter un nouveau)
+scripts/migrate.mjs   applique les migrations + crée le premier admin (lancé à chaque démarrage)
+scripts/seed.mjs      données de démonstration (comptes admin@demo.local / famille@demo.local)
+src/proxy.ts          redirige vers /connexion sans cookie de session
+src/lib/              auth.ts, db.ts, content.ts (règles d'accès), storage.ts (S3)
+src/app/(famille)/    Accueil, Cours, Leçon, Calendrier, Cohorte, Compte
+src/app/admin/        Tableau de bord, Cours, Leçons, Familles, Administrateurs, Mon compte
+src/app/actions/      Server Actions (auth, progression, administration)
+src/app/api/          upload (admin), fichiers (PDF signés), progress (lecture vidéo), health
+src/app/globals.css   design system : TOUTES les couleurs et polices (modifiables en un seul endroit)
+```
+
+## Développement local
+
+```bash
+cp .env.example .env        # puis renseigner DATABASE_URL (Postgres 16)
+npm install
+npm run migrate
+npm run seed                # facultatif : comptes et cours de démonstration
+npm run dev
+```
+
+Comptes de démonstration : `admin@demo.local` et `famille@demo.local`, mot de passe `demo-mind-2026`.
+
+## Déploiement sur Railway
+
+Le projet Railway contient trois éléments :
+
+1. **Postgres** (base de données)
+2. **Bucket** `mind-media` (région `ams`, Amsterdam)
+3. **Service web** relié au dépôt GitHub (déploiement automatique à chaque push sur `main`)
+
+Variables du service web :
+
+| Variable | Valeur |
+|---|---|
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
+| `S3_ENDPOINT` | `${{mind-media.ENDPOINT}}` |
+| `S3_BUCKET` | `${{mind-media.BUCKET}}` |
+| `S3_ACCESS_KEY_ID` | `${{mind-media.ACCESS_KEY_ID}}` |
+| `S3_SECRET_ACCESS_KEY` | `${{mind-media.SECRET_ACCESS_KEY}}` |
+| `S3_REGION` | `${{mind-media.REGION}}` |
+| `ADMIN_EMAIL` | email du premier administrateur |
+| `ADMIN_PASSWORD` | mot de passe provisoire (10 caractères min.), à changer à la 1re connexion |
+| `CONSENT_VERSION` | version de la politique de confidentialité, ex. `2026-11` |
+
+Les migrations s'exécutent automatiquement au démarrage (`npm start`). Le contrôle de santé est `/api/health`.
+
+### Nom de domaine `app.institutmind.com`
+
+Dans Railway : service web → Settings → Networking → *Custom Domain* → `app.institutmind.com`,
+puis créer chez le registrar l'enregistrement **CNAME** indiqué par Railway.
+
+### Emails (à venir, Resend) — réglages DNS sur `institutmind.com`
+
+- **SPF** : TXT sur le sous-domaine d'envoi fourni par Resend (ex. `send`) : `v=spf1 include:amazonses.com ~all`
+- **DKIM** : TXT `resend._domainkey` avec la clé fournie par Resend
+- **DMARC** : TXT `_dmarc` : `v=DMARC1; p=none; rua=mailto:contact@institutmind.com` (passer à `p=quarantine` après 2-4 semaines sans problème)
+
+## Créer un nouvel administrateur
+
+- **Depuis l'interface** (recommandé) : *Administrateurs* → « Nommer un administrateur ». Un mot de passe provisoire s'affiche une fois.
+- **Si plus aucun admin ne peut se connecter** : en base, `update users set role = 'admin' where email = '...';`
+  (ou supprimer tous les admins n'est pas possible : un trigger garde toujours au moins un administrateur).
+
+## Comptes de services (propriété du formateur)
+
+| Service | Usage | À configurer |
+|---|---|---|
+| GitHub | code source | dépôt privé, développeur invité comme collaborateur |
+| Railway | hébergement, base, stockage | projet `mind`, variables ci-dessus, domaine personnalisé |
+| Registrar `institutmind.com` | domaine | CNAME `app`, puis SPF/DKIM/DMARC |
+| Resend (à venir) | emails | domaine vérifié, clé API |
+| Stripe (à venir) | paiements | produits, webhooks, Customer Portal |
+
+## RGPD
+
+- Données du jeune limitées au prénom et à la progression ; consentement parental horodaté avec sa version.
+- Aucun traceur ; seul cookie : la session (strictement nécessaire).
+- Suppression définitive d'une famille depuis sa fiche admin (compte, progression, notes).
+- Base et fichiers hébergés en Europe (choisir la région EU pour chaque service Railway).
+- Pages Confidentialité, CGV et Mentions légales prévues : textes à rédiger et faire valider.
