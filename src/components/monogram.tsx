@@ -1,6 +1,6 @@
 /*
  * Monogramme PROVISOIRE (« M » traversé par une orbite).
-  * Toujours en bleu électrique (couleur du logo officiel), quel que soit le thème.
+ * Toujours en bleu électrique (couleur du logo officiel), quel que soit le thème.
  * Affiché seulement tant que les fichiers officiels manquent dans public/brand/ (voir logo.tsx).
  */
 export function Monogram({ size = 40 }: { size?: number }) {
