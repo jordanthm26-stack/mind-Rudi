@@ -41,6 +41,20 @@ try {
     console.log(`Premier administrateur créé : ${email} (changement de mot de passe demandé à la 1re connexion).`);
   } else if (count === 0) {
     console.warn('Aucun administrateur : définissez ADMIN_EMAIL et ADMIN_PASSWORD puis redémarrez.');
+  } else if (count === 1 && email) {
+    // Un seul administrateur : son email de connexion suit la variable ADMIN_EMAIL (réglable sur Railway).
+    // Le mot de passe ne change pas. Avec plusieurs administrateurs, rien n'est modifié automatiquement.
+    const [admin] = await sql`select id, email from users where role = 'admin'`;
+    if (admin.email !== email) {
+      const [taken] = await sql`select role from users where email = ${email}`;
+      if (taken) {
+        console.warn(`ADMIN_EMAIL ignoré : ${email} est déjà utilisé par un autre compte.`);
+      } else {
+        await sql`update users set email = ${email} where id = ${admin.id}`;
+        await sql`insert into audit_log (action, target) values ('admin.email_change', ${email})`;
+        console.log(`Email de l'administrateur mis à jour : ${email}`);
+      }
+    }
   }
 } catch (err) {
   console.error('Échec de la migration :', err.message);

@@ -80,7 +80,7 @@ Variables du service web :
 | `S3_ACCESS_KEY_ID` | `${{mind-media.ACCESS_KEY_ID}}` |
 | `S3_SECRET_ACCESS_KEY` | `${{mind-media.SECRET_ACCESS_KEY}}` |
 | `S3_REGION` | `${{mind-media.REGION}}` |
-| `ADMIN_EMAIL` | email du premier administrateur |
+| `ADMIN_EMAIL` | email de connexion de l'administrateur. Tant qu'il n'y a qu'un seul admin, modifier cette variable change son email au redémarrage (le mot de passe reste le même) |
 | `ADMIN_PASSWORD` | mot de passe provisoire (10 caractères min.), à changer à la 1re connexion |
 | `CONSENT_VERSION` | version de la politique de confidentialité, ex. `2026-11` |
 
