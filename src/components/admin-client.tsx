@@ -130,7 +130,7 @@ export function Uploader({ lessonId, kind, label }: { lessonId: string; kind: 'v
       </label>
       <input
         id={inputId} type="file" className="sr-only" onChange={onChange} disabled={progress !== null}
-        accept={kind === 'video' ? 'video/mp4,video/quicktime,video/webm' : 'application/pdf'} multiple={kind === 'pdf'}
+        accept={kind === 'video' ? 'video/mp4,video/quicktime,video/webm' : 'application/pdf,image/png,image/jpeg,image/webp,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav'} multiple={kind === 'pdf'}
       />
       {progress !== null && <div className="bar max-w-[320px]"><i style={{ width: `${progress}%` }} /></div>}
       {error && <p className="notice notice-bad" role="alert">{error}</p>}

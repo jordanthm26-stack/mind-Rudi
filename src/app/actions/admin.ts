@@ -252,11 +252,11 @@ export async function deleteFamilyAction(fd: FormData) {
   const familyId = id(fd);
   const [f] = await sql<{ user_id: string; email: string }[]>`
     select f.user_id, u.email from families f join users u on u.id = f.user_id where f.id = ${familyId}`;
-  if (!f) redirect('/admin/familles');
+  if (!f) redirect('/admin');
   await sql`delete from users where id = ${f.user_id}`;
   await audit(admin.id, 'family.delete', `famille ${familyId}`);
   done('/admin');
-  redirect('/admin/familles?ok=supprimee');
+  redirect('/admin?ok=supprime');
 }
 
 /* ---------- Administrateurs ---------- */
@@ -297,4 +297,150 @@ export async function approveFamilyAction(fd: FormData) {
   await sql`update families set status = 'active', approved_at = now() where id = ${familyId}`;
   await audit(admin.id, 'family.approve', familyId);
   done('/admin');
+}
+
+/* ---------- Utilisateurs ---------- */
+
+/** Supprimer n'importe quel compte (famille ou administrateur), sauf le sien et le dernier administrateur. */
+export async function deleteUserAction(fd: FormData) {
+  const admin = await requireAdmin();
+  const userId = id(fd, 'userId');
+  if (userId === admin.id) redirect('/admin?erreur=soi');
+  const [u] = await sql<{ email: string; role: string }[]>`select email, role from users where id = ${userId}`;
+  if (!u) redirect('/admin');
+  try {
+    await sql`delete from users where id = ${userId}`;
+  } catch {
+    redirect('/admin?erreur=dernier');
+  }
+  await audit(admin.id, 'user.delete', `${u.role} ${userId}`);
+  done('/');
+  redirect('/admin?ok=supprime');
+}
+
+/* ---------- Cohortes ---------- */
+
+const cohortSchema = z.object({
+  number: z.coerce.number().int().min(1).max(9999),
+  startDate: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/),
+  description: z.string().max(2000),
+});
+
+export async function createCohortAction(fd: FormData) {
+  await requireAdmin();
+  const parsed = cohortSchema.safeParse({ number: str(fd, 'number'), startDate: str(fd, 'startDate'), description: str(fd, 'description') });
+  if (!parsed.success) redirect('/admin/cohortes?erreur=champs');
+  const d = parsed.data;
+  const [exists] = await sql`select 1 from cohorts where number = ${d.number}`;
+  if (exists) redirect('/admin/cohortes?erreur=numero');
+  const [c] = await sql<{ id: string }[]>`
+    insert into cohorts (number, start_date, description) values (${d.number}, ${d.startDate || null}, ${d.description}) returning id`;
+  redirect(`/admin/cohortes/${c!.id}`);
+}
+
+export async function updateCohortAction(fd: FormData) {
+  await requireAdmin();
+  const cohortId = id(fd);
+  const parsed = cohortSchema.safeParse({ number: str(fd, 'number'), startDate: str(fd, 'startDate'), description: str(fd, 'description') });
+  if (!parsed.success) redirect(`/admin/cohortes/${cohortId}?erreur=champs`);
+  const d = parsed.data;
+  const [taken] = await sql`select 1 from cohorts where number = ${d.number} and id <> ${cohortId}`;
+  if (taken) redirect(`/admin/cohortes/${cohortId}?erreur=numero`);
+  await sql`update cohorts set number = ${d.number}, start_date = ${d.startDate || null}, description = ${d.description} where id = ${cohortId}`;
+  done('/');
+  redirect(`/admin/cohortes/${cohortId}?ok=1`);
+}
+
+/** Cours associés : on enregistre exactement la liste cochée. */
+export async function setCohortCoursesAction(fd: FormData) {
+  await requireAdmin();
+  const cohortId = id(fd);
+  const courseIds = fd.getAll('courseId').map(String).filter(isUuid);
+  await sql.begin(async (tx) => {
+    await tx`delete from cohort_courses where cohort_id = ${cohortId}`;
+    for (const c of courseIds) await tx`insert into cohort_courses (cohort_id, course_id) values (${cohortId}, ${c}) on conflict do nothing`;
+  });
+  done('/');
+}
+
+/** Rattacher une famille (elle quitte sa cohorte précédente : une seule cohorte à la fois). */
+export async function addCohortMemberAction(fd: FormData) {
+  await requireAdmin();
+  const cohortId = id(fd);
+  const familyId = id(fd, 'familyId');
+  await sql`insert into cohort_members (cohort_id, family_id) values (${cohortId}, ${familyId})
+            on conflict (family_id) do update set cohort_id = excluded.cohort_id, joined_at = now()`;
+  done('/');
+}
+
+export async function removeCohortMemberAction(fd: FormData) {
+  await requireAdmin();
+  await sql`delete from cohort_members where cohort_id = ${id(fd)} and family_id = ${id(fd, 'familyId')}`;
+  done('/');
+}
+
+export async function addAnnouncementAction(fd: FormData) {
+  await requireAdmin();
+  const cohortId = id(fd);
+  const t = title(fd);
+  if (!t) return;
+  await sql`insert into announcements (cohort_id, title, body, pinned)
+            values (${cohortId}, ${t}, ${str(fd, 'body').slice(0, 5000)}, ${fd.get('pinned') === 'oui'})`;
+  done('/');
+}
+
+export async function deleteAnnouncementAction(fd: FormData) {
+  await requireAdmin();
+  await sql`delete from announcements where id = ${id(fd)}`;
+  done('/');
+}
+
+/** Dupliquer : même structure et mêmes cours, SANS les familles ni les annonces. */
+export async function duplicateCohortAction(fd: FormData) {
+  await requireAdmin();
+  const sourceId = id(fd);
+  const startDate = str(fd, 'startDate');
+  if (startDate && !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) redirect(`/admin/cohortes/${sourceId}?erreur=champs`);
+  const newId = await sql.begin(async (tx) => {
+    const [src] = await tx<{ description: string }[]>`select description from cohorts where id = ${sourceId}`;
+    if (!src) throw new Error('Cohorte introuvable');
+    const [c] = await tx<{ id: string }[]>`
+      insert into cohorts (number, start_date, description)
+      values ((select coalesce(max(number), 0) + 1 from cohorts), ${startDate || null}, ${src.description}) returning id`;
+    await tx`insert into cohort_courses (cohort_id, course_id) select ${c!.id}, course_id from cohort_courses where cohort_id = ${sourceId}`;
+    return c!.id;
+  });
+  redirect(`/admin/cohortes/${newId}?ok=duplique`);
+}
+
+export async function deleteCohortAction(fd: FormData) {
+  const admin = await requireAdmin();
+  const cohortId = id(fd);
+  await sql`delete from cohorts where id = ${cohortId}`;
+  await audit(admin.id, 'cohort.delete', cohortId);
+  done('/');
+  redirect('/admin/cohortes');
+}
+
+/** Contenu interactif d'une leçon (lien d'intégration https). */
+export async function setEmbedAction(fd: FormData) {
+  await requireAdmin();
+  const lessonId = id(fd);
+  const raw = str(fd, 'embedUrl');
+  let url: string | null = null;
+  if (raw) {
+    // On accepte un lien https ou un code <iframe src="https://..."> collé depuis Genially, Canva, H5P...
+    const m = raw.match(/src=["']([^"']+)["']/i);
+    const candidate = (m?.[1] ?? raw).trim();
+    try {
+      const u = new URL(candidate);
+      if (u.protocol !== 'https:') throw new Error();
+      url = u.toString();
+    } catch {
+      redirect(`/admin/lecons/${lessonId}?erreur=lien`);
+    }
+  }
+  await sql`update lessons set embed_url = ${url} where id = ${lessonId}`;
+  done('/');
+  redirect(`/admin/lecons/${lessonId}?ok=1`);
 }

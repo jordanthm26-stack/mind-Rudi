@@ -106,15 +106,33 @@ export async function requireAdmin() {
   return user;
 }
 
-/** Pages famille : connecté, consentement donné, mot de passe personnel choisi. */
-export async function requireFamily() {
+/**
+ * Qui consulte les pages de la plateforme (Accueil, Cours, Leçon...).
+ * - Famille active : lecture seule, avec sa progression.
+ * - Administrateur : même interface, sans progression, avec les boutons de modification.
+ */
+export type Viewer = {
+  user: CurrentUser;
+  isAdmin: boolean;
+  familyId: string | null;
+  displayName: string;
+  subtitle: string;
+};
+
+export async function requireViewer(): Promise<Viewer> {
   const user = await getCurrentUser();
   if (!user) redirect('/connexion');
-  if (user.role === 'admin') redirect('/admin');
+  if (user.mustChangePassword) redirect('/bienvenue');
+  if (user.role === 'admin') {
+    return { user, isAdmin: true, familyId: null, displayName: 'Formateur', subtitle: 'Administrateur' };
+  }
   if (!user.family) redirect('/connexion');
-  if (user.mustChangePassword || !user.family.consentGivenAt) redirect('/bienvenue');
+  if (!user.family.consentGivenAt) redirect('/bienvenue');
   if (user.family.status === 'pending') redirect('/en-attente');
-  return user as CurrentUser & { family: NonNullable<CurrentUser['family']> };
+  return {
+    user, isAdmin: false, familyId: user.family.id,
+    displayName: `famille ${user.family.familyName}`, subtitle: `Parcours de ${user.family.childFirstName}`,
+  };
 }
 
 export function generateTempPassword() {

@@ -1,14 +1,10 @@
-import { FamilyShell } from '@/components/family-shell';
-import { requireFamily } from '@/lib/auth';
-import { logoutAction } from '@/app/actions/auth';
+import { AppLayout } from '@/components/app-layout';
+import { requireViewer } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-export default async function FamilyLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireFamily();
-  return (
-    <FamilyShell familyName={user.family.familyName} childFirstName={user.family.childFirstName} logout={logoutAction}>
-      {children}
-    </FamilyShell>
-  );
+// Familles actives ET administrateur : même interface (l'admin a en plus la section Administration).
+export default async function PlatformLayout({ children }: { children: React.ReactNode }) {
+  const viewer = await requireViewer();
+  return <AppLayout viewer={viewer}>{children}</AppLayout>;
 }

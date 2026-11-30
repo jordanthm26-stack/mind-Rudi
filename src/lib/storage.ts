@@ -32,7 +32,7 @@ export function storageConfigured() {
   return Boolean(process.env.S3_ENDPOINT && process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID);
 }
 
-export function newKey(folder: 'videos' | 'pdf', filename: string) {
+export function newKey(folder: 'videos' | 'documents', filename: string) {
   const ext = (filename.split('.').pop() ?? 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5);
   return `${folder}/${randomUUID()}.${ext || 'bin'}`;
 }

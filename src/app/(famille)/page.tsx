@@ -1,12 +1,14 @@
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { ProgressRing } from '@/components/brand';
-import { requireFamily } from '@/lib/auth';
-import { flatLessons, getFamilyCourses } from '@/lib/content';
+import { requireViewer } from '@/lib/auth';
+import { flatLessons, getFamilyCohort, getVisibleCourses } from '@/lib/content';
 
 export default async function FamilyHome() {
-  const user = await requireFamily();
-  const courses = await getFamilyCourses(user.family.id);
+  const viewer = await requireViewer();
+  const fam = viewer.user.family;
+  const courses = await getVisibleCourses(viewer);
+  const cohort = viewer.familyId ? await getFamilyCohort(viewer.familyId) : null;
   const lessons = flatLessons(courses);
   const done = lessons.filter((l) => l.progress === 'completed').length;
   const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
@@ -19,14 +21,19 @@ export default async function FamilyHome() {
       {/* En-tête */}
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-3">
-          <span className="badge"><span className="h-1.5 w-1.5 rounded-full bg-glow shadow-[0_0_8px_#FFD84D]" />Parcours MIND</span>
-          <h1 className="h1">Bonjour famille <span className="glow-text">{user.family.familyName}</span></h1>
+          <span className="badge"><span className="h-1.5 w-1.5 rounded-full bg-glow shadow-[0_0_8px_#FFD84D]" />
+            {viewer.isAdmin ? 'Vue formateur' : cohort ? `Cohorte ${cohort.number}` : 'Parcours MIND'}</span>
+          <h1 className="h1">
+            {fam ? <>Bonjour famille <span className="glow-text">{fam.familyName}</span></> : <>Bonjour <span className="glow-text">Rudi</span></>}
+          </h1>
           <p className="text-ink-2 lg:text-base">
             {lessons.length === 0
               ? 'Les premiers contenus arrivent bientôt.'
-              : done === lessons.length
-                ? `${user.family.childFirstName} a terminé toutes les leçons publiées. Bravo !`
-                : `${user.family.childFirstName} a terminé ${done} leçon${done > 1 ? 's' : ''} sur ${lessons.length}.`}
+              : !fam
+                ? `Vous voyez la plateforme comme une famille : ${lessons.length} leçon${lessons.length > 1 ? 's' : ''} publiée${lessons.length > 1 ? 's' : ''}. Les outils de modification sont dans « Administration ».`
+                : done === lessons.length
+                  ? `${fam.childFirstName} a terminé toutes les leçons publiées. Bravo !`
+                  : `${fam.childFirstName} a terminé ${done} leçon${done > 1 ? 's' : ''} sur ${lessons.length}.`}
           </p>
         </div>
         {/* Indicateurs rapides : seulement sur ordinateur */}

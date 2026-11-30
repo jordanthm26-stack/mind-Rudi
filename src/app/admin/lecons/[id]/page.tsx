@@ -5,9 +5,9 @@ import { Icon } from '@/components/icons';
 import { ConfirmSubmit, Uploader } from '@/components/admin-client';
 import { requireAdmin } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import { formatSize, isUuid } from '@/lib/content';
+import { fileKindLabel, formatSize, isUuid } from '@/lib/content';
 import { signedUrl, storageConfigured } from '@/lib/storage';
-import { deleteFileAction, deleteLessonAction, removeVideoAction, updateLessonAction } from '@/app/actions/admin';
+import { deleteFileAction, deleteLessonAction, removeVideoAction, setEmbedAction, updateLessonAction } from '@/app/actions/admin';
 
 export const metadata: Metadata = { title: 'Modifier la leçon' };
 
@@ -18,14 +18,14 @@ export default async function LessonEditor({ params, searchParams }: { params: P
   if (!isUuid(id)) notFound();
   const [lesson] = await sql<{
     id: string; title: string; description: string; duration_min: number | null; status: 'draft' | 'published';
-    video_key: string | null; video_name: string | null; module_title: string; course_id: string; course_title: string;
+    video_key: string | null; video_name: string | null; embed_url: string | null; module_title: string; course_id: string; course_title: string;
   }[]>`
-    select l.id, l.title, l.description, l.duration_min, l.status, l.video_key, l.video_name,
+    select l.id, l.title, l.description, l.duration_min, l.status, l.video_key, l.video_name, l.embed_url,
            m.title as module_title, c.id as course_id, c.title as course_title
     from lessons l join modules m on m.id = l.module_id join courses c on c.id = m.course_id where l.id = ${id}`;
   if (!lesson) notFound();
-  const files = await sql<{ id: string; title: string; size_bytes: string }[]>`
-    select id, title, size_bytes from lesson_files where lesson_id = ${id} order by position, created_at`;
+  const files = await sql<{ id: string; title: string; size_bytes: string; content_type: string }[]>`
+    select id, title, size_bytes, content_type from lesson_files where lesson_id = ${id} order by position, created_at`;
   const storageOk = storageConfigured();
   const videoUrl = lesson.video_key && storageOk ? await signedUrl(lesson.video_key) : null;
 
@@ -40,6 +40,7 @@ export default async function LessonEditor({ params, searchParams }: { params: P
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="h1">{lesson.title}</h1>
         <span className={`pill ${lesson.status === 'published' ? 'pill-ok' : 'pill-warn'}`}>{lesson.status === 'published' ? 'Publiée' : 'Brouillon'}</span>
+        {lesson.status === 'published' && <Link href={`/cours/${lesson.id}`} className="btn btn-ghost btn-sm">Voir comme une famille</Link>}
       </div>
       {!storageOk && (
         <p className="notice notice-bad">Le stockage des fichiers n&apos;est pas encore configuré : l&apos;envoi de vidéos et de PDF est désactivé.</p>
@@ -68,14 +69,14 @@ export default async function LessonEditor({ params, searchParams }: { params: P
           </section>
 
           <section className="card grid gap-4 lg:p-6" aria-labelledby="p-t">
-            <h2 id="p-t" className="eyebrow">PDF à télécharger</h2>
+            <h2 id="p-t" className="eyebrow">Documents (PDF, images, audio)</h2>
             {files.length === 0 ? (
-              <p className="text-sm text-ink-2">Aucun PDF.</p>
+              <p className="text-sm text-ink-2">Aucun document.</p>
             ) : (
               <ul className="grid gap-2 lg:grid-cols-2">
                 {files.map((f) => (
                   <li key={f.id} className="flex items-center gap-3 rounded-xl bg-card-2 p-3">
-                    <span className="rounded-md bg-glow px-1.5 py-1 font-[family-name:var(--font-display)] text-[10.5px] font-extrabold text-night">PDF</span>
+                    <span className="rounded-md bg-glow px-1.5 py-1 font-[family-name:var(--font-display)] text-[10.5px] font-extrabold text-night">{fileKindLabel(f.content_type)}</span>
                     <a href={`/api/fichiers/${f.id}`} className="min-w-0 flex-1 hover:text-glow">
                       <span className="block truncate font-semibold">{f.title}</span>
                       <span className="text-xs text-ink-2">{formatSize(Number(f.size_bytes))}</span>
@@ -85,7 +86,25 @@ export default async function LessonEditor({ params, searchParams }: { params: P
                 ))}
               </ul>
             )}
-            {storageOk && <Uploader lessonId={lesson.id} kind="pdf" label="Ajouter des PDF" />}
+            {storageOk && <Uploader lessonId={lesson.id} kind="pdf" label="Ajouter des documents" />}
+          </section>
+
+          <section className="card grid gap-4 lg:p-6" aria-labelledby="i-t">
+            <h2 id="i-t" className="eyebrow">Contenu interactif</h2>
+            <p className="text-sm text-ink-2">
+              Quiz, exercice ou présentation interactive (Genially, H5P, Canva, Google Forms, Typeform…). Collez le lien de partage
+              ou le code d&apos;intégration (&lt;iframe…&gt;) : la plateforme l&apos;affiche dans la leçon. Laissez vide pour le retirer.
+            </p>
+            <form action={setEmbedAction} className="grid gap-3">
+              <input type="hidden" name="id" value={lesson.id} />
+              <label className="sr-only" htmlFor="embedUrl">Lien ou code d&apos;intégration</label>
+              <textarea className="input !min-h-[72px] font-mono text-sm" id="embedUrl" name="embedUrl" defaultValue={lesson.embed_url ?? ''} placeholder="https://view.genial.ly/..." />
+              <button type="submit" className="btn btn-primary w-fit">Enregistrer le contenu interactif</button>
+            </form>
+            {lesson.embed_url && (
+              <iframe src={lesson.embed_url} title="Aperçu du contenu interactif" className="aspect-video w-full rounded-2xl border border-line bg-white"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-presentation" loading="lazy" />
+            )}
           </section>
         </div>
 
@@ -93,13 +112,14 @@ export default async function LessonEditor({ params, searchParams }: { params: P
           <form action={updateLessonAction} className="card grid gap-3">
             <h2 className="text-lg font-bold">Informations</h2>
             {sp.ok && <p className="notice notice-ok" role="status">Leçon enregistrée.</p>}
-            {sp.erreur && <p className="notice notice-bad" role="alert">Vérifiez les champs : titre obligatoire, durée en minutes (nombre).</p>}
+            {sp.erreur === 'lien' && <p className="notice notice-bad" role="alert">Le lien du contenu interactif doit commencer par https://</p>}
+            {sp.erreur && sp.erreur !== 'lien' && <p className="notice notice-bad" role="alert">Vérifiez les champs : titre obligatoire, durée en minutes (nombre).</p>}
             <input type="hidden" name="id" value={lesson.id} />
             <label className="field" htmlFor="l-title">Titre
               <input className="input" id="l-title" name="title" defaultValue={lesson.title} required maxLength={200} />
             </label>
-            <label className="field" htmlFor="l-desc">Description (affichée sous la vidéo)
-              <textarea className="input" id="l-desc" name="description" defaultValue={lesson.description} maxLength={5000} rows={5} />
+            <label className="field" htmlFor="l-desc">Texte de la leçon (affiché sous la vidéo)
+              <textarea className="input" id="l-desc" name="description" defaultValue={lesson.description} maxLength={5000} rows={10} />
             </label>
             <label className="field" htmlFor="l-dur">Durée (minutes)
               <input className="input" id="l-dur" name="duration" inputMode="numeric" pattern="[0-9]*" maxLength={3} defaultValue={lesson.duration_min ?? ''} />

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getCurrentUser } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import { getFamilyLesson } from '@/lib/content';
+import { getVisibleLesson } from '@/lib/content';
 
 // Position de lecture envoyée par le lecteur vidéo (pause, toutes les 30 s, fin de vidéo).
 const body = z.object({
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Requête invalide' }, { status: 400 });
   const { lessonId, positionS, ended } = parsed.data;
-  if (!(await getFamilyLesson(lessonId, user.family.id))) return NextResponse.json({ error: 'Leçon introuvable' }, { status: 404 });
+  if (!(await getVisibleLesson(lessonId, { familyId: user.family.id, isAdmin: false }))) return NextResponse.json({ error: 'Leçon introuvable' }, { status: 404 });
 
   if (ended) {
     await sql`insert into lesson_progress (family_id, lesson_id, status, position_s, completed_at)

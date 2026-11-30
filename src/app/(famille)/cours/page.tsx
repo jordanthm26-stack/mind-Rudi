@@ -2,20 +2,23 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { ProgressRing } from '@/components/brand';
-import { requireFamily } from '@/lib/auth';
-import { flatLessons, getFamilyCourses } from '@/lib/content';
+import { requireViewer } from '@/lib/auth';
+import { flatLessons, getVisibleCourses } from '@/lib/content';
 
 export const metadata: Metadata = { title: 'Cours' };
 
 export default async function CoursesPage() {
-  const user = await requireFamily();
-  const courses = await getFamilyCourses(user.family.id);
+  const viewer = await requireViewer();
+  const courses = await getVisibleCourses(viewer);
 
   if (courses.length === 0) {
     return (
       <div className="grid gap-4">
         <h1 className="h1">Cours</h1>
-        <div className="card text-ink-2">Aucun cours publié pour le moment. Revenez bientôt.</div>
+        <div className="card grid justify-items-start gap-3 text-ink-2">
+          Aucun cours publié pour le moment. Revenez bientôt.
+          {viewer.isAdmin && <Link href="/admin/cours" className="btn btn-primary btn-sm"><Icon name="plus" size={16} />Créer un cours</Link>}
+        </div>
       </div>
     );
   }
@@ -42,6 +45,9 @@ export default async function CoursesPage() {
                   <div><dt className="inline text-ink-2">Terminées : </dt><dd className="inline font-semibold">{done}</dd></div>
                 </dl>
               </div>
+              {viewer.isAdmin && (
+                <Link href={`/admin/cours/${course.id}`} className="btn btn-ghost"><Icon name="edit" size={16} />Modifier ce cours</Link>
+              )}
               {next && (
                 <Link href={`/cours/${next.id}`} className="btn btn-primary">
                   <Icon name="play" size={16} />{done === 0 && next.progress !== 'started' ? 'Commencer' : 'Continuer'}

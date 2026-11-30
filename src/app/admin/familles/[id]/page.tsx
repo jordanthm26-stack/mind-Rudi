@@ -6,7 +6,7 @@ import { ProgressRing } from '@/components/brand';
 import { ConfirmSubmit, TempPasswordForm } from '@/components/admin-client';
 import { requireAdmin } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import { flatLessons, getFamilyCourses, isUuid } from '@/lib/content';
+import { flatLessons, getVisibleCourses, isUuid } from '@/lib/content';
 import { approveFamilyAction, addNoteAction, deleteFamilyAction, deleteNoteAction, resetPasswordAction } from '@/app/actions/admin';
 
 export const metadata: Metadata = { title: 'Fiche famille' };
@@ -23,7 +23,7 @@ export default async function FamilyCard({ params }: { params: Promise<{ id: str
     select f.id, f.user_id, f.family_name, f.child_first_name, u.email, u.last_seen_at, f.consent_given_at, f.consent_version, f.created_at, f.status, f.self_registered
     from families f join users u on u.id = f.user_id where f.id = ${id}`;
   if (!f) notFound();
-  const courses = await getFamilyCourses(f.id);
+  const courses = await getVisibleCourses({ familyId: f.id, isAdmin: false });
   const lessons = flatLessons(courses);
   const done = lessons.filter((l) => l.progress === 'completed').length;
   const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
@@ -33,7 +33,7 @@ export default async function FamilyCard({ params }: { params: Promise<{ id: str
 
   return (
     <div className="grid gap-6">
-      <Link href="/admin/familles" className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-ink-2 hover:text-glow"><Icon name="left" size={18} />Toutes les familles</Link>
+      <Link href="/admin" className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-ink-2 hover:text-glow"><Icon name="left" size={18} />Tous les utilisateurs</Link>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Fiche famille</p>

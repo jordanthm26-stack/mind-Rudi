@@ -19,7 +19,11 @@ Interface en français, mode sombre, mobile d'abord avec une vraie mise en page 
 | Progression par leçon, reprise de la vidéo, « marquer comme terminée » | ✅ |
 | Fiche famille admin : progression, dernière connexion, notes privées, réinitialisation, suppression RGPD | ✅ |
 | Tableau de bord admin : familles, inactives, jamais connectées, contenus | ✅ |
-| Cohortes, calendrier et lives, rappels email, .ics | ⏳ phases 3-4 |
+| Interface unique : l'admin utilise la même plateforme que les familles + section « Administration » | ✅ |
+| Tableau de bord « Utilisateurs » : tous les comptes, validation, suppression | ✅ |
+| Cohortes : création, cours associés, familles, annonces, duplication | ✅ |
+| Leçons : vidéo, texte, contenu interactif intégré (Genially, H5P, Canva…), documents PDF / image / audio | ✅ |
+| Calendrier et lives, rappels email, .ics | ⏳ phase 4 |
 | Paiement Stripe (comptant / 3 fois), Customer Portal | ⏳ phase 6 |
 | Lien magique et emails transactionnels (Resend) | ⏳ |
 | Export JSON des données d'une famille | ⏳ |
@@ -33,8 +37,9 @@ Interface en français, mode sombre, mobile d'abord avec une vraie mise en page 
 - Polices auto-hébergées (`@fontsource`) : aucun appel à Google, aucun traceur
 
 > Choix par rapport au cahier des charges : Railway remplace Supabase + Vercel (demande du propriétaire).
-> L'authentification et le contrôle d'accès sont donc faits par l'application : toute lecture famille
-> passe par `src/lib/content.ts` (une seule règle : leçon, module et cours publiés) et toute action admin
+> L'authentification et le contrôle d'accès sont donc faits par l'application : toute lecture
+> passe par `src/lib/content.ts` (une seule règle : leçon, module et cours publiés, et cours sans cohorte
+> ou dans la cohorte de la famille) et toute action admin
 > commence par `requireAdmin()` (`src/lib/auth.ts`).
 
 ## Arborescence
@@ -46,7 +51,7 @@ scripts/seed.mjs      données de démonstration (comptes admin@demo.local / fam
 src/proxy.ts          redirige vers /connexion sans cookie de session
 src/lib/              auth.ts, db.ts, content.ts (règles d'accès), storage.ts (S3)
 src/app/(famille)/    Accueil, Cours, Leçon, Calendrier, Cohorte, Compte
-src/app/admin/        Tableau de bord, Cours, Leçons, Familles, Administrateurs, Mon compte
+src/app/admin/        Utilisateurs (tableau de bord), Cours, Leçons, Cohortes, Fiche famille, Administrateurs
 src/app/actions/      Server Actions (auth, progression, administration)
 src/app/api/          upload (admin), fichiers (PDF signés), progress (lecture vidéo), health
 src/app/globals.css   design system : TOUTES les couleurs et polices (modifiables en un seul endroit)

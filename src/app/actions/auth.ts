@@ -47,7 +47,7 @@ export async function welcomeAction(formData: FormData) {
 export async function changePasswordAction(formData: FormData) {
   const user = await getCurrentUser();
   if (!user) redirect('/connexion');
-  const back = user.role === 'admin' ? '/admin/compte' : '/compte';
+  const back = '/compte';
   const current = String(formData.get('current') ?? '');
   const next = String(formData.get('password') ?? '');
   if (next.length < 10) redirect(`${back}?erreur=court`);
