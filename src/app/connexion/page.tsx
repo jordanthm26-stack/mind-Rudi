@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { Monogram } from '@/components/brand';
+import { Monogram } from '@/components/monogram';
+import { LogoFull } from '@/components/logo';
 import { getCurrentUser } from '@/lib/auth';
 import { loginAction } from '@/app/actions/auth';
 
@@ -13,11 +14,18 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="mx-auto grid min-h-dvh max-w-[420px] content-center gap-8 px-4 py-10">
       <div className="grid justify-items-center gap-3 text-center">
-        <Monogram size={84} />
-        <div>
-          <p className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-[0.4em] glow-text">MIND</p>
-          <div className="divider mt-2 text-sm text-ink-2"><span>by Rudi&apos;s vision</span></div>
-        </div>
+        <LogoFull
+          width={340}
+          fallback={
+            <>
+              <Monogram size={84} />
+              <div>
+                <p className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-[0.4em] glow-text">MIND</p>
+                <div className="divider mt-2 text-sm text-ink-2"><span>by Rudi&apos;s vision</span></div>
+              </div>
+            </>
+          }
+        />
       </div>
 
       <form action={loginAction} className="card grid gap-4">

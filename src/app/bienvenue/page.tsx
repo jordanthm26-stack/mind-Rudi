@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { Monogram } from '@/components/brand';
+import { LogoMark } from '@/components/logo';
 import { getCurrentUser } from '@/lib/auth';
 import { welcomeAction, logoutAction } from '@/app/actions/auth';
 
@@ -22,7 +22,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   return (
     <main className="mx-auto grid min-h-dvh max-w-[480px] content-center gap-6 px-4 py-10">
       <div className="flex items-center gap-3">
-        <Monogram size={48} />
+        <LogoMark size={48} />
         <div>
           <p className="eyebrow">Première connexion</p>
           <h1 className="h1">

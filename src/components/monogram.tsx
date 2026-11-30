@@ -1,0 +1,19 @@
+/*
+ * Monogramme PROVISOIRE (« M » traversé par une orbite).
+ * Affiché seulement tant que les fichiers officiels manquent dans public/brand/ (voir logo.tsx).
+ */
+export function Monogram({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <linearGradient id="mind-lg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4DB8FF" />
+          <stop offset="1" stopColor="#0B5CD6" />
+        </linearGradient>
+      </defs>
+      <path d="M12 52V14l8 4 12 18 12-18 8-4v38l-6-4V28L32 44 18 28v20z" fill="url(#mind-lg)" />
+      <path d="M30 6l2 4 2-4v8l-2 3-2-3z" fill="#4DB8FF" />
+      <ellipse cx="32" cy="33" rx="29" ry="8" fill="none" stroke="#4DB8FF" strokeWidth="1.6" transform="rotate(-14 32 33)" opacity=".85" />
+    </svg>
+  );
+}
