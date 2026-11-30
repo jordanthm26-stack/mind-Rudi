@@ -24,15 +24,15 @@ export function ProgressRing({ value, size = 108, label = 'parcours' }: { value:
       <svg viewBox="0 0 108 108" className="h-full w-full -rotate-90 overflow-visible">
         <defs>
           <linearGradient id="mind-rg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#0B5CD6" />
-            <stop offset="1" stopColor="#4DB8FF" />
+            <stop offset="0" stopColor="#C99700" />
+            <stop offset="1" stopColor="#FFD84D" />
           </linearGradient>
         </defs>
-        <circle cx="54" cy="54" r={r} fill="none" stroke="#12204D" strokeWidth="7" />
+        <circle cx="54" cy="54" r={r} fill="none" stroke="#22385F" strokeWidth="7" />
         <circle cx="54" cy="54" r={r} fill="none" stroke="url(#mind-rg)" strokeWidth="7" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - v / 100)} />
         {v > 0 && v < 100 && (
-          <circle cx={54 + r * Math.cos(a)} cy={54 + r * Math.sin(a)} r="5" fill="#EAF4FF" style={{ filter: 'drop-shadow(0 0 6px #4DB8FF)' }} />
+          <circle cx={54 + r * Math.cos(a)} cy={54 + r * Math.sin(a)} r="5" fill="#F2F5FA" style={{ filter: 'drop-shadow(0 0 6px #FFD84D)' }} />
         )}
       </svg>
       <div className="absolute inset-0 grid place-content-center text-center">

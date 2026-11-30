@@ -42,7 +42,7 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
         {videoUrl ? (
           <VideoPlayer src={videoUrl} lessonId={lesson.id} startAt={lesson.positionS} />
         ) : (
-          <div className="grid aspect-video w-full place-items-center rounded-[18px] border border-line bg-[radial-gradient(ellipse_at_50%_40%,#12307A,#050A2E_70%)] text-center">
+          <div className="grid aspect-video w-full place-items-center rounded-[18px] border border-line bg-[radial-gradient(ellipse_at_50%_40%,#1D3A70,#0A1630_70%)] text-center">
             <div className="grid justify-items-center gap-3 px-6">
               <span className="grid h-16 w-16 place-items-center rounded-full border border-ink/40 bg-ink/10"><Icon name="video" size={26} /></span>
               <p className="text-ink-2">La vidéo de cette leçon sera bientôt disponible.</p>

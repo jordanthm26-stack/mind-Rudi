@@ -20,7 +20,7 @@ export function AdminShell({ email, logout, children }: { email: string; logout:
   const pathname = usePathname();
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[256px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-line bg-[#03041f]/70 px-5 py-7 lg:flex" aria-label="Navigation admin">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-line bg-[#081226]/70 px-5 py-7 lg:flex" aria-label="Navigation admin">
         <Brand href="/admin" sub="Espace formateur" size={48} />
         <nav>
           <ul className="grid gap-1">

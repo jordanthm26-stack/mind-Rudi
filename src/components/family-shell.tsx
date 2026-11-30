@@ -31,7 +31,7 @@ export function FamilyShell({
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[264px_minmax(0,1fr)]">
       {/* Menu latéral (ordinateur) */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-line bg-[#03041f]/70 px-5 py-7 backdrop-blur lg:flex" aria-label="Navigation">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-line bg-[#081226]/70 px-5 py-7 backdrop-blur lg:flex" aria-label="Navigation">
         <Brand size={52} />
         <nav>
           <ul className="grid gap-1">
@@ -46,7 +46,7 @@ export function FamilyShell({
                       active ? 'bg-primary/12 text-glow' : 'text-ink-2 hover:bg-card hover:text-ink'
                     }`}
                   >
-                    {active && <span className="absolute -left-5 top-2.5 bottom-2.5 w-[3px] rounded bg-glow shadow-[0_0_10px_#4DB8FF]" />}
+                    {active && <span className="absolute -left-5 top-2.5 bottom-2.5 w-[3px] rounded bg-glow shadow-[0_0_10px_#FFD84D]" />}
                     <Icon name={n.icon} />
                     {n.label}
                   </Link>
@@ -103,7 +103,7 @@ export function FamilyShell({
                   aria-current={active ? 'page' : undefined}
                   className={`relative grid min-h-[52px] justify-items-center gap-0.5 pt-1.5 text-[11px] font-semibold ${active ? 'text-glow' : 'text-ink-2'}`}
                 >
-                  {active && <span className="absolute -top-2 h-[3px] w-7 rounded-b bg-glow shadow-[0_0_12px_#4DB8FF]" />}
+                  {active && <span className="absolute -top-2 h-[3px] w-7 rounded-b bg-glow shadow-[0_0_12px_#FFD84D]" />}
                   <Icon name={n.icon} />
                   {n.label}
                 </Link>

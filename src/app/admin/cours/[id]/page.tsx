@@ -65,7 +65,7 @@ export default async function CourseEditor({ params }: { params: Promise<{ id: s
           {course.modules.map((m, i) => (
             <section key={m.id} className="card grid gap-4 lg:p-6" aria-labelledby={`mod-${m.id}`}>
               <header className="flex flex-wrap items-center gap-2">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-[linear-gradient(135deg,#4DB8FF,#0B5CD6)] font-[family-name:var(--font-display)] text-sm font-extrabold text-night">{i + 1}</span>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[linear-gradient(135deg,#FFD84D,#C99700)] font-[family-name:var(--font-display)] text-sm font-extrabold text-night">{i + 1}</span>
                 <details className="group min-w-[200px] flex-1">
                   <summary className="flex cursor-pointer list-none items-center gap-2">
                     <h2 id={`mod-${m.id}`} className="text-lg font-bold">{m.title}</h2>

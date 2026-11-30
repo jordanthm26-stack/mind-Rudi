@@ -19,7 +19,7 @@ export default async function FamilyHome() {
       {/* En-tête */}
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-3">
-          <span className="badge"><span className="h-1.5 w-1.5 rounded-full bg-glow shadow-[0_0_8px_#4DB8FF]" />Parcours MIND</span>
+          <span className="badge"><span className="h-1.5 w-1.5 rounded-full bg-glow shadow-[0_0_8px_#FFD84D]" />Parcours MIND</span>
           <h1 className="h1">Bonjour famille <span className="glow-text">{user.family.familyName}</span></h1>
           <p className="text-ink-2 lg:text-base">
             {lessons.length === 0
@@ -95,7 +95,7 @@ export default async function FamilyHome() {
           {next ? (
             <>
               <div className="flex items-center gap-4">
-                <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[radial-gradient(circle_at_30%_30%,#1E90FF,#0B5CD6_60%,#061036)] shadow-[inset_0_0_0_1px_rgb(77_184_255/.35)] lg:h-24 lg:w-24">
+                <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[radial-gradient(circle_at_30%_30%,#F5C518,#C99700_60%,#0A1630)] shadow-[inset_0_0_0_1px_rgb(255_216_77/.35)] lg:h-24 lg:w-24">
                   <Icon name="play" size={28} />
                 </div>
                 <div className="min-w-0">

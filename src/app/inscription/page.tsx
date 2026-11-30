@@ -30,7 +30,7 @@ export default async function SignupPage() {
             ['3', 'Vous accédez au parcours', 'Cours vidéo, documents PDF et suivi de la progression.'],
           ].map(([n, t, d]) => (
             <li key={n} className="flex gap-3 rounded-2xl border border-line bg-card p-4">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#4DB8FF,#0B5CD6)] font-bold text-night">{n}</span>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#FFD84D,#C99700)] font-bold text-night">{n}</span>
               <span><b className="block">{t}</b><span className="text-ink-2">{d}</span></span>
             </li>
           ))}

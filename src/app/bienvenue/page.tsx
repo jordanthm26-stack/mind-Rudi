@@ -48,7 +48,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
 
         {needsConsent && (
           <label className="flex items-start gap-3 rounded-xl border border-line bg-night p-3 text-sm" htmlFor="consent">
-            <input id="consent" name="consent" type="checkbox" value="oui" required className="mt-1 h-5 w-5 accent-[#1E90FF]" />
+            <input id="consent" name="consent" type="checkbox" value="oui" required className="mt-1 h-5 w-5 accent-[#F5C518]" />
             <span>
               Je suis le parent ou le représentant légal de {user.family?.childFirstName}. J&apos;accepte que MIND by Rudi&apos;s vision
               conserve son prénom et sa progression dans les cours, uniquement pour l&apos;accompagnement, comme décrit dans la{' '}

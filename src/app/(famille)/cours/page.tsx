@@ -55,7 +55,7 @@ export default async function CoursesPage() {
                 return (
                   <section key={m.id} className="card grid gap-3 lg:p-6" aria-labelledby={`m-${m.id}`}>
                     <header className="flex flex-wrap items-center gap-3">
-                      <span className="grid h-9 w-9 place-items-center rounded-full bg-[linear-gradient(135deg,#4DB8FF,#0B5CD6)] font-[family-name:var(--font-display)] text-sm font-extrabold text-night">
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-[linear-gradient(135deg,#FFD84D,#C99700)] font-[family-name:var(--font-display)] text-sm font-extrabold text-night">
                         {i + 1}
                       </span>
                       <h2 id={`m-${m.id}`} className="flex-1 text-lg font-bold">{m.title}</h2>

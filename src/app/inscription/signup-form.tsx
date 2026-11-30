@@ -34,14 +34,14 @@ export function SignupForm() {
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
       <label className="flex items-start gap-3 rounded-xl border border-line bg-night p-3 text-sm" htmlFor="consent">
-        <input id="consent" name="consent" type="checkbox" value="oui" required className="mt-1 h-5 w-5 shrink-0 accent-[#1E90FF]" />
+        <input id="consent" name="consent" type="checkbox" value="oui" required className="mt-1 h-5 w-5 shrink-0 accent-[#F5C518]" />
         <span>
           Je suis le parent ou le représentant légal du jeune. J&apos;accepte que MIND by Rudi&apos;s vision conserve son prénom et sa progression,
           uniquement pour l&apos;accompagnement.
         </span>
       </label>
       <label className="flex items-start gap-3 rounded-xl border border-line bg-night p-3 text-sm" htmlFor="terms">
-        <input id="terms" name="terms" type="checkbox" value="oui" required className="mt-1 h-5 w-5 shrink-0 accent-[#1E90FF]" />
+        <input id="terms" name="terms" type="checkbox" value="oui" required className="mt-1 h-5 w-5 shrink-0 accent-[#F5C518]" />
         <span>
           J&apos;ai lu les <a href="/cgv" target="_blank" className="text-glow underline">conditions</a> et la{' '}
           <a href="/confidentialite" target="_blank" className="text-glow underline">politique de confidentialité</a>.
