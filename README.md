@@ -10,6 +10,8 @@ Interface en français, mode sombre, mobile d'abord avec une vraie mise en page 
 | Connexion email + mot de passe, sessions multi-appareils | ✅ |
 | Rôles `admin` / `famille`, contrôle côté serveur sur chaque page, action et API | ✅ |
 | Création des comptes famille par l'admin (mot de passe provisoire) | ✅ |
+| Inscription en ligne des familles (`/inscription`), validation par l'admin avant accès | ✅ |
+| Création du compte administrateur par le formateur lui-même (`/inscription?compte=admin`, email `ADMIN_EMAIL`) | ✅ |
 | Première connexion : mot de passe personnel + consentement parental horodaté | ✅ |
 | Nommer / retirer un administrateur depuis l'interface (jamais moins d'un admin) | ✅ |
 | Cours > modules > leçons : création, modification, ordre, brouillon/publié, suppression | ✅ |
@@ -80,8 +82,7 @@ Variables du service web :
 | `S3_ACCESS_KEY_ID` | `${{mind-media.ACCESS_KEY_ID}}` |
 | `S3_SECRET_ACCESS_KEY` | `${{mind-media.SECRET_ACCESS_KEY}}` |
 | `S3_REGION` | `${{mind-media.REGION}}` |
-| `ADMIN_EMAIL` | email de connexion de l'administrateur. Tant qu'il n'y a qu'un seul admin, modifier cette variable change son email au redémarrage (le mot de passe reste le même) |
-| `ADMIN_PASSWORD` | mot de passe provisoire (10 caractères min.), à changer à la 1re connexion |
+| `ADMIN_EMAIL` | email du formateur. Seule cette adresse peut créer le compte administrateur sur `/inscription?compte=admin` (une seule fois) |
 | `CONSENT_VERSION` | version de la politique de confidentialité, ex. `2026-11` |
 
 Les migrations s'exécutent automatiquement au démarrage (`npm start`). Le contrôle de santé est `/api/health`.
@@ -99,7 +100,9 @@ puis créer chez le registrar l'enregistrement **CNAME** indiqué par Railway.
 
 ## Créer un nouvel administrateur
 
-- **Depuis l'interface** (recommandé) : *Administrateurs* → « Nommer un administrateur ». Un mot de passe provisoire s'affiche une fois.
+- **Premier administrateur** : définir `ADMIN_EMAIL` sur Railway, puis aller sur `/inscription?compte=admin` et créer le compte avec cet email.
+  À faire juste après la mise en ligne : tant que ce compte n'existe pas, quiconque connaît l'email pourrait le créer.
+- **Autres administrateurs** : *Administrateurs* → « Nommer un administrateur ». Un mot de passe provisoire s'affiche une fois.
 - **Si plus aucun admin ne peut se connecter** : en base, `update users set role = 'admin' where email = '...';`
   (ou supprimer tous les admins n'est pas possible : un trigger garde toujours au moins un administrateur).
 

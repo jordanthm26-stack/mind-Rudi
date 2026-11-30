@@ -7,7 +7,7 @@ import { ConfirmSubmit, TempPasswordForm } from '@/components/admin-client';
 import { requireAdmin } from '@/lib/auth';
 import { sql } from '@/lib/db';
 import { flatLessons, getFamilyCourses, isUuid } from '@/lib/content';
-import { addNoteAction, deleteFamilyAction, deleteNoteAction, resetPasswordAction } from '@/app/actions/admin';
+import { approveFamilyAction, addNoteAction, deleteFamilyAction, deleteNoteAction, resetPasswordAction } from '@/app/actions/admin';
 
 export const metadata: Metadata = { title: 'Fiche famille' };
 
@@ -19,8 +19,8 @@ export default async function FamilyCard({ params }: { params: Promise<{ id: str
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const [f] = await sql<{ id: string; user_id: string; family_name: string; child_first_name: string; email: string;
-    last_seen_at: Date | null; consent_given_at: Date | null; consent_version: string | null; created_at: Date }[]>`
-    select f.id, f.user_id, f.family_name, f.child_first_name, u.email, u.last_seen_at, f.consent_given_at, f.consent_version, f.created_at
+    last_seen_at: Date | null; consent_given_at: Date | null; consent_version: string | null; created_at: Date; status: 'pending' | 'active'; self_registered: boolean }[]>`
+    select f.id, f.user_id, f.family_name, f.child_first_name, u.email, u.last_seen_at, f.consent_given_at, f.consent_version, f.created_at, f.status, f.self_registered
     from families f join users u on u.id = f.user_id where f.id = ${id}`;
   if (!f) notFound();
   const courses = await getFamilyCourses(f.id);
@@ -38,8 +38,15 @@ export default async function FamilyCard({ params }: { params: Promise<{ id: str
         <div>
           <p className="eyebrow">Fiche famille</p>
           <h1 className="h1 mt-1">Famille {f.family_name}</h1>
-          <p className="mt-1 text-ink-2">{f.email}</p>
+          <p className="mt-1 text-ink-2">{f.email}{f.self_registered ? ' · inscrite en ligne' : ''}</p>
         </div>
+        {f.status === 'pending' && (
+          <form action={approveFamilyAction} className="flex flex-wrap items-center gap-3 rounded-2xl border border-warn/40 bg-warn/10 p-3">
+            <input type="hidden" name="id" value={f.id} />
+            <span className="text-sm">Inscription en attente : la famille n&apos;a pas encore accès aux cours.</span>
+            <button type="submit" className="btn btn-primary btn-sm">Valider l&apos;inscription</button>
+          </form>
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

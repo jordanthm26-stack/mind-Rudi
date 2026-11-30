@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { TempPasswordForm } from '@/components/admin-client';
 import { requireAdmin } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import { createFamilyAction } from '@/app/actions/admin';
+import { approveFamilyAction, createFamilyAction } from '@/app/actions/admin';
 
 export const metadata: Metadata = { title: 'Familles' };
 
@@ -16,10 +16,10 @@ export default async function FamiliesPage({ searchParams }: { searchParams: Pro
     join modules m on m.id = l.module_id and m.status = 'published' join courses c on c.id = m.course_id and c.status = 'published'
     where l.status = 'published'`;
   const total = counts?.total ?? 0;
-  const families = await sql<{ id: string; family_name: string; child_first_name: string; email: string; last_seen_at: Date | null; consent_given_at: Date | null; done: number }[]>`
-    select f.id, f.family_name, f.child_first_name, u.email, u.last_seen_at, f.consent_given_at,
+  const families = await sql<{ id: string; family_name: string; child_first_name: string; email: string; last_seen_at: Date | null; consent_given_at: Date | null; done: number; status: 'pending' | 'active' }[]>`
+    select f.id, f.family_name, f.child_first_name, u.email, u.last_seen_at, f.consent_given_at, f.status,
       (select count(*)::int from lesson_progress p where p.family_id = f.id and p.status = 'completed') as done
-    from families f join users u on u.id = f.user_id order by f.family_name`;
+    from families f join users u on u.id = f.user_id order by (f.status = 'pending') desc, f.family_name`;
 
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
@@ -29,6 +29,9 @@ export default async function FamiliesPage({ searchParams }: { searchParams: Pro
           <h1 className="h1 mt-1">Familles</h1>
           <p className="mt-1 text-ink-2">{families.length} compte{families.length > 1 ? 's' : ''} famille.</p>
         </div>
+        {families.some((f) => f.status === 'pending') && (
+          <p className="notice notice-info">Des familles se sont inscrites en ligne : validez-les pour leur ouvrir l&apos;accès aux cours.</p>
+        )}
         {ok === 'supprimee' && <p className="notice notice-ok" role="status">Les données de la famille ont été supprimées définitivement.</p>}
         {families.length === 0 ? (
           <div className="card text-ink-2">Aucune famille. Créez le premier compte avec le formulaire.</div>
@@ -57,7 +60,13 @@ export default async function FamiliesPage({ searchParams }: { searchParams: Pro
                       </td>
                       <td className="px-5 py-3 text-ink-2">{fmt(f.last_seen_at)}</td>
                       <td className="px-5 py-3">
-                        {f.consent_given_at ? <span className="pill pill-ok">Actif</span> : <span className="pill pill-warn">En attente de 1re connexion</span>}
+                        {f.status === 'pending' ? (
+                          <form action={approveFamilyAction} className="flex items-center gap-2">
+                            <input type="hidden" name="id" value={f.id} />
+                            <span className="pill pill-warn">À valider</span>
+                            <button type="submit" className="btn btn-primary btn-sm">Valider</button>
+                          </form>
+                        ) : f.consent_given_at ? <span className="pill pill-ok">Actif</span> : <span className="pill pill-warn">En attente de 1re connexion</span>}
                       </td>
                     </tr>
                   );

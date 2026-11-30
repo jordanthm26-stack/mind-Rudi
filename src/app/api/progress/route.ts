@@ -13,7 +13,7 @@ const body = z.object({
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
-  if (!user?.family) return NextResponse.json({ error: 'Réservé aux familles' }, { status: 403 });
+  if (!user?.family || user.family.status !== 'active') return NextResponse.json({ error: 'Réservé aux familles' }, { status: 403 });
   const parsed = body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Requête invalide' }, { status: 400 });
   const { lessonId, positionS, ended } = parsed.data;

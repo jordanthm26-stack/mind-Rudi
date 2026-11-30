@@ -22,7 +22,7 @@ export type CurrentUser = {
   email: string;
   role: Role;
   mustChangePassword: boolean;
-  family: { id: string; familyName: string; childFirstName: string; consentGivenAt: Date | null } | null;
+  family: { id: string; familyName: string; childFirstName: string; consentGivenAt: Date | null; status: 'pending' | 'active' } | null;
 };
 
 // Empreinte d'un mot de passe jetable, utilisée quand l'email n'existe pas (temps de réponse identique).
@@ -70,11 +70,11 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const [row] = await sql<
     {
       id: string; email: string; role: Role; must_change_password: boolean; last_seen_at: Date | null;
-      family_id: string | null; family_name: string | null; child_first_name: string | null; consent_given_at: Date | null;
+      family_id: string | null; family_name: string | null; child_first_name: string | null; consent_given_at: Date | null; family_status: 'pending' | 'active' | null;
     }[]
   >`
     select u.id, u.email, u.role, u.must_change_password, u.last_seen_at,
-           f.id as family_id, f.family_name, f.child_first_name, f.consent_given_at
+           f.id as family_id, f.family_name, f.child_first_name, f.consent_given_at, f.status as family_status
     from sessions s
     join users u on u.id = s.user_id
     left join families f on f.user_id = u.id
@@ -92,7 +92,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     role: row.role,
     mustChangePassword: row.must_change_password,
     family: row.family_id
-      ? { id: row.family_id, familyName: row.family_name ?? '', childFirstName: row.child_first_name ?? '', consentGivenAt: row.consent_given_at }
+      ? { id: row.family_id, familyName: row.family_name ?? '', childFirstName: row.child_first_name ?? '', consentGivenAt: row.consent_given_at, status: row.family_status ?? 'active' }
       : null,
   };
 });
@@ -113,6 +113,7 @@ export async function requireFamily() {
   if (user.role === 'admin') redirect('/admin');
   if (!user.family) redirect('/connexion');
   if (user.mustChangePassword || !user.family.consentGivenAt) redirect('/bienvenue');
+  if (user.family.status === 'pending') redirect('/en-attente');
   return user as CurrentUser & { family: NonNullable<CurrentUser['family']> };
 }
 

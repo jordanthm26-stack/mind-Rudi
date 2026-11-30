@@ -15,7 +15,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     select lesson_id, title, file_key from lesson_files where id = ${id}`;
   if (!file) return NextResponse.json({ error: 'Introuvable' }, { status: 404 });
 
-  const allowed = user.role === 'admin' || (user.family && (await getFamilyLesson(file.lesson_id, user.family.id)));
+  const allowed = user.role === 'admin' || (user.family && user.family.status === 'active' && (await getFamilyLesson(file.lesson_id, user.family.id)));
   if (!allowed) return NextResponse.json({ error: 'Introuvable' }, { status: 404 });
 
   const name = file.title.toLowerCase().endsWith('.pdf') ? file.title : `${file.title}.pdf`;

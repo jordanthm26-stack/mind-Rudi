@@ -1,10 +1,8 @@
 // Applique les migrations SQL (db/migrations/*.sql) dans l'ordre, une seule fois chacune.
-// Crée ensuite le premier administrateur si ADMIN_EMAIL et ADMIN_PASSWORD sont définis
-// et qu'aucun administrateur n'existe encore. Lancé automatiquement au démarrage (npm start).
+// Lancé automatiquement au démarrage (npm start).
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import postgres from 'postgres';
-import bcrypt from 'bcryptjs';
 
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -29,32 +27,19 @@ try {
     console.log(`Migration appliquée : ${file}`);
   }
 
+  // L'administrateur crée lui-même son compte sur /inscription avec l'email ADMIN_EMAIL.
+  // Une fois ce compte créé, l'ancien compte provisoire (jamais utilisé) est supprimé.
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.ADMIN_PASSWORD;
-  const [{ count }] = await sql`select count(*)::int as count from users where role = 'admin'`;
-  if (count === 0 && email && password) {
-    if (password.length < 10) throw new Error('ADMIN_PASSWORD doit faire au moins 10 caractères.');
-    const hash = await bcrypt.hash(password, 12);
-    await sql`insert into users (email, password_hash, role, must_change_password)
-              values (${email}, ${hash}, 'admin', true)
-              on conflict (email) do update set role = 'admin'`;
-    console.log(`Premier administrateur créé : ${email} (changement de mot de passe demandé à la 1re connexion).`);
-  } else if (count === 0) {
-    console.warn('Aucun administrateur : définissez ADMIN_EMAIL et ADMIN_PASSWORD puis redémarrez.');
-  } else if (count === 1 && email) {
-    // Un seul administrateur : son email de connexion suit la variable ADMIN_EMAIL (réglable sur Railway).
-    // Le mot de passe ne change pas. Avec plusieurs administrateurs, rien n'est modifié automatiquement.
-    const [admin] = await sql`select id, email from users where role = 'admin'`;
-    if (admin.email !== email) {
-      const [taken] = await sql`select role from users where email = ${email}`;
-      if (taken) {
-        console.warn(`ADMIN_EMAIL ignoré : ${email} est déjà utilisé par un autre compte.`);
-      } else {
-        await sql`update users set email = ${email} where id = ${admin.id}`;
-        await sql`insert into audit_log (action, target) values ('admin.email_change', ${email})`;
-        console.log(`Email de l'administrateur mis à jour : ${email}`);
-      }
+  if (email) {
+    const [owner] = await sql`select id from users where email = ${email} and role = 'admin'`;
+    if (owner) {
+      const removed = await sql`delete from users where role = 'admin' and bootstrap = true and id <> ${owner.id} returning email`;
+      for (const r of removed) console.log(`Compte administrateur provisoire supprimé : ${r.email}`);
+    } else {
+      console.log(`En attente : l'administrateur doit créer son compte sur /inscription avec ${email}.`);
     }
+  } else {
+    console.warn("ADMIN_EMAIL n'est pas défini : aucun compte administrateur ne peut être créé.");
   }
 } catch (err) {
   console.error('Échec de la migration :', err.message);

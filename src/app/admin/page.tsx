@@ -5,9 +5,10 @@ import { sql } from '@/lib/db';
 
 export default async function AdminDashboard() {
   await requireAdmin();
-  const [stats] = await sql<{ families: number; inactive: number; never: number; courses: number; lessons: number; drafts: number }[]>`
+  const [stats] = await sql<{ families: number; pending: number; inactive: number; never: number; courses: number; lessons: number; drafts: number }[]>`
     select
       (select count(*)::int from families) as families,
+      (select count(*)::int from families where status = 'pending') as pending,
       (select count(*)::int from families f join users u on u.id = f.user_id where u.last_seen_at < now() - interval '14 days') as inactive,
       (select count(*)::int from families f join users u on u.id = f.user_id where u.last_seen_at is null) as never,
       (select count(*)::int from courses) as courses,
@@ -22,8 +23,8 @@ export default async function AdminDashboard() {
 
   const kpis = [
     { label: 'Familles', value: s.families, hint: 'comptes créés', tone: '' },
+    { label: 'Inscriptions à valider', value: s.pending, hint: 'familles inscrites en ligne', tone: s.pending ? 'text-accent' : '' },
     { label: 'Familles inactives', value: s.inactive, hint: 'aucune connexion depuis 14 jours', tone: s.inactive ? 'text-warn' : '' },
-    { label: 'Jamais connectées', value: s.never, hint: 'identifiants à relancer', tone: s.never ? 'text-warn' : '' },
     { label: 'Leçons publiées', value: s.lessons, hint: `${s.drafts} en brouillon · ${s.courses} cours`, tone: '' },
   ];
 

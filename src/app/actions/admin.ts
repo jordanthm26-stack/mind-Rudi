@@ -289,3 +289,12 @@ export async function removeAdminAction(fd: FormData) {
   await audit(admin.id, 'admin.remove', userId);
   done('/admin/administrateurs');
 }
+
+/** Valider une famille inscrite en ligne : elle accède alors aux cours publiés. */
+export async function approveFamilyAction(fd: FormData) {
+  const admin = await requireAdmin();
+  const familyId = id(fd);
+  await sql`update families set status = 'active', approved_at = now() where id = ${familyId}`;
+  await audit(admin.id, 'family.approve', familyId);
+  done('/admin');
+}

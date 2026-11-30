@@ -42,6 +42,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <input className="input" id="password" name="password" type="password" autoComplete="current-password" required />
         </label>
         <button className="btn btn-primary" type="submit">Se connecter</button>
+        <a href="/inscription" className="btn btn-ghost">Créer un compte</a>
         <p className="text-center text-sm text-ink-2">
           Mot de passe oublié ? Écrivez à <span className="select-all text-ink">contact@institutmind.com</span>
         </p>

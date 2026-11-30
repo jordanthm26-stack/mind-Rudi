@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 // Premier filtre : sans cookie de session, on renvoie vers la connexion.
 // La vraie vérification (session valide, rôle) se fait côté serveur dans chaque page et action.
-const PUBLIC = ['/connexion', '/confidentialite', '/mentions-legales', '/cgv', '/api/health'];
+const PUBLIC = ['/connexion', '/inscription', '/confidentialite', '/mentions-legales', '/cgv', '/api/health'];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
