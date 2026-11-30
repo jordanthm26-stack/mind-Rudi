@@ -6,9 +6,8 @@ import { LogoMark } from '@/components/logo';
 
 export const metadata: Metadata = { title: 'Créer un compte' };
 
-export default async function SignupPage({ searchParams }: { searchParams: Promise<{ compte?: string }> }) {
+export default async function SignupPage() {
   if (await getCurrentUser()) redirect('/');
-  const admin = (await searchParams).compte === 'admin';
   return (
     // Ordinateur : présentation à gauche, formulaire à droite. Mobile : empilés.
     <main className="mx-auto grid min-h-dvh w-full max-w-[1100px] items-center gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_480px] lg:gap-16 lg:px-10">
@@ -20,7 +19,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
             <p className="text-sm text-ink-2">by Rudi&apos;s vision</p>
           </div>
         </div>
-        <h1 className="h1">{admin ? 'Créer le compte administrateur' : 'Créer le compte de votre famille'}</h1>
+        <h1 className="h1">Créer un compte</h1>
         <p className="max-w-[52ch] text-ink-2 lg:text-base">
           Un seul compte par famille, partagé entre les parents et le jeune. C&apos;est le parent qui crée le compte et donne son accord.
         </p>
@@ -37,7 +36,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           ))}
         </ol>
       </section>
-      <SignupForm admin={admin} />
+      <SignupForm />
     </main>
   );
 }

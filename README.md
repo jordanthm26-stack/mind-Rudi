@@ -11,7 +11,7 @@ Interface en français, mode sombre, mobile d'abord avec une vraie mise en page 
 | Rôles `admin` / `famille`, contrôle côté serveur sur chaque page, action et API | ✅ |
 | Création des comptes famille par l'admin (mot de passe provisoire) | ✅ |
 | Inscription en ligne des familles (`/inscription`), validation par l'admin avant accès | ✅ |
-| Création du compte administrateur par le formateur lui-même (`/inscription?compte=admin`, email `ADMIN_EMAIL`) | ✅ |
+| Compte administrateur : créé via le même formulaire `/inscription` avec l'email `ADMIN_EMAIL` | ✅ |
 | Première connexion : mot de passe personnel + consentement parental horodaté | ✅ |
 | Nommer / retirer un administrateur depuis l'interface (jamais moins d'un admin) | ✅ |
 | Cours > modules > leçons : création, modification, ordre, brouillon/publié, suppression | ✅ |
@@ -82,7 +82,7 @@ Variables du service web :
 | `S3_ACCESS_KEY_ID` | `${{mind-media.ACCESS_KEY_ID}}` |
 | `S3_SECRET_ACCESS_KEY` | `${{mind-media.SECRET_ACCESS_KEY}}` |
 | `S3_REGION` | `${{mind-media.REGION}}` |
-| `ADMIN_EMAIL` | email du formateur. Seule cette adresse peut créer le compte administrateur sur `/inscription?compte=admin` (une seule fois) |
+| `ADMIN_EMAIL` | email du formateur. Le compte créé (ou déjà existant) avec cette adresse sur `/inscription` est administrateur |
 | `CONSENT_VERSION` | version de la politique de confidentialité, ex. `2026-11` |
 
 Les migrations s'exécutent automatiquement au démarrage (`npm start`). Le contrôle de santé est `/api/health`.
@@ -100,7 +100,7 @@ puis créer chez le registrar l'enregistrement **CNAME** indiqué par Railway.
 
 ## Créer un nouvel administrateur
 
-- **Premier administrateur** : définir `ADMIN_EMAIL` sur Railway, puis aller sur `/inscription?compte=admin` et créer le compte avec cet email.
+- **Premier administrateur** : définir `ADMIN_EMAIL` sur Railway, puis créer un compte sur `/inscription` avec cet email (les champs famille sont ignorés).
   À faire juste après la mise en ligne : tant que ce compte n'existe pas, quiconque connaît l'email pourrait le créer.
 - **Autres administrateurs** : *Administrateurs* → « Nommer un administrateur ». Un mot de passe provisoire s'affiche une fois.
 - **Si plus aucun admin ne peut se connecter** : en base, `update users set role = 'admin' where email = '...';`

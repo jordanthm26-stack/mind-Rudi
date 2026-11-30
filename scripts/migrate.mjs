@@ -31,6 +31,14 @@ try {
   // Une fois ce compte créé, l'ancien compte provisoire (jamais utilisé) est supprimé.
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   if (email) {
+    // Un compte déjà créé avec l'email administrateur (par ex. inscrit comme famille) devient administrateur.
+    const promoted = await sql`update users set role = 'admin', must_change_password = false
+                               where email = ${email} and role <> 'admin' returning id`;
+    if (promoted.length) {
+      await sql`delete from families where user_id = ${promoted[0].id}`;
+      await sql`insert into audit_log (action, target) values ('admin.promote_by_env', ${email})`;
+      console.log(`Compte ${email} passé administrateur (ADMIN_EMAIL).`);
+    }
     const [owner] = await sql`select id from users where email = ${email} and role = 'admin'`;
     if (owner) {
       const removed = await sql`delete from users where role = 'admin' and bootstrap = true and id <> ${owner.id} returning email`;

@@ -68,34 +68,20 @@ const signupSchema = z.object({
 export type SignupState = { error?: string };
 
 const adminSchema = z.object({
-  password: z.string().min(12, 'Le mot de passe administrateur doit faire au moins 12 caractères.').max(200),
+  password: z.string().min(10, 'Le mot de passe doit faire au moins 10 caractères.').max(200),
   confirm: z.string(),
 });
 
 /**
- * Création de compte.
- * - Avec l'email ADMIN_EMAIL (variable Railway) : compte ADMINISTRATEUR, une seule fois.
+ * Création de compte : un seul formulaire, ouvert à tous.
+ * - Avec l'email ADMIN_EMAIL (variable Railway) : compte ADMINISTRATEUR (les champs famille sont ignorés).
  * - Avec tout autre email : compte FAMILLE, en attente de validation par l'administrateur.
  */
-/** Formulaire « compte administrateur » : n'accepte que l'email ADMIN_EMAIL. */
-export async function adminSignupAction(_prev: SignupState, formData: FormData): Promise<SignupState> {
-  return createAccount(formData, true);
-}
-
 export async function signupAction(_prev: SignupState, formData: FormData): Promise<SignupState> {
-  return createAccount(formData, false);
-}
-
-async function createAccount(formData: FormData, adminForm: boolean): Promise<SignupState> {
   // Champ piège invisible : rempli uniquement par les robots.
   if (String(formData.get('website') ?? '') !== '') return { error: 'Inscription impossible.' };
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
-
-  // Formulaire administrateur avec un autre email : refus clair (pas de création de compte famille).
-  if (adminForm && (!adminEmail || email !== adminEmail)) {
-    return { error: "Cet email n'est pas l'email administrateur configuré sur la plateforme." };
-  }
 
   // Compte administrateur : uniquement avec l'email configuré sur Railway (ADMIN_EMAIL).
   if (adminEmail && email === adminEmail) {
