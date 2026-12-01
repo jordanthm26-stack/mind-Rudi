@@ -50,6 +50,11 @@ body {
 
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
 
+/* Un élément de grille ne doit jamais élargir la page : les textes longs se coupent ou passent à la ligne. */
+@layer base {
+  .grid > * { min-width: 0; }
+}
+
 @layer components {
   .h1 { font-size: 24px; font-weight: 700; line-height: 1.2; }
   @media (min-width: 1024px) { .h1 { font-size: 32px; } }

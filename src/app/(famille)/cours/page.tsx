@@ -31,9 +31,9 @@ export default async function CoursesPage() {
         const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
         const next = lessons.find((l) => l.progress === 'started') ?? lessons.find((l) => l.progress !== 'completed');
         return (
-          // Ordinateur : résumé du cours fixé à gauche, programme détaillé à droite.
-          <div key={course.id} className="grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-8">
-            <aside className="card grid content-start gap-5 lg:sticky lg:top-24 lg:self-start lg:p-7">
+          // Grand écran (>= 1280 px) : résumé du cours fixé à gauche, programme à droite ; tableau détaillé à partir de 1536 px.
+          <div key={course.id} className="grid gap-5 xl:grid-cols-[320px_minmax(0,1fr)] xl:gap-8">
+            <aside className="card grid content-start gap-5 xl:sticky xl:top-24 xl:self-start lg:p-7">
               <p className="eyebrow">Cours</p>
               <h1 className="h1 !text-2xl lg:!text-[28px]">{course.title}</h1>
               {course.description && <p className="text-ink-2">{course.description}</p>}
@@ -73,18 +73,18 @@ export default async function CoursesPage() {
                         <li key={l.id}>
                           <Link
                             href={`/cours/${l.id}`}
-                            className="grid min-h-14 grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-line bg-card-2/60 px-3 py-2.5 transition-colors hover:border-primary lg:grid-cols-[32px_minmax(0,1fr)_90px_80px_120px_20px] lg:px-4"
+                            className="grid min-h-14 grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-line bg-card-2/60 px-3 py-2.5 transition-colors hover:border-primary 2xl:grid-cols-[32px_minmax(0,1fr)_90px_80px_120px_20px] lg:px-4"
                           >
                             <StatusDot status={l.progress} />
                             <span className="min-w-0">
                               <span className="block truncate font-semibold">{j + 1}. {l.title}</span>
-                              <span className="block text-xs text-ink-2 lg:hidden">
+                              <span className="block text-xs text-ink-2 2xl:hidden">
                                 {[l.durationMin ? `${l.durationMin} min` : null, l.pdfCount ? `${l.pdfCount} PDF` : null].filter(Boolean).join(' · ')}
                               </span>
                             </span>
-                            <span className="hidden text-sm text-ink-2 lg:block">{l.durationMin ? `${l.durationMin} min` : '—'}</span>
-                            <span className="hidden text-sm text-ink-2 lg:block">{l.pdfCount ? `${l.pdfCount} PDF` : '—'}</span>
-                            <span className="hidden lg:block">
+                            <span className="hidden text-sm text-ink-2 2xl:block">{l.durationMin ? `${l.durationMin} min` : '—'}</span>
+                            <span className="hidden text-sm text-ink-2 2xl:block">{l.pdfCount ? `${l.pdfCount} PDF` : '—'}</span>
+                            <span className="hidden 2xl:block">
                               {l.progress === 'completed' ? <span className="pill pill-ok">Terminée</span> : l.progress === 'started' ? <span className="pill pill-info">En cours</span> : <span className="text-sm text-ink-2">À voir</span>}
                             </span>
                             <Icon name="chev" size={18} className="text-ink-2" />

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import { SignupForm } from './signup-form';
+import { brandAssets } from '@/lib/brand-assets';
 import { LogoMark } from '@/components/logo';
 
 export const metadata: Metadata = { title: 'Créer un compte' };
@@ -13,7 +14,7 @@ export default async function SignupPage() {
     <main className="mx-auto grid min-h-dvh w-full max-w-[1100px] items-center gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1fr)_480px] lg:gap-16 lg:px-10">
       <section className="grid gap-5">
         <div className="flex items-center gap-3">
-          <LogoMark size={56} />
+          <LogoMark size={56} src={brandAssets().mark} />
           <div>
             <p className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-[0.36em] glow-text">MIND</p>
             <p className="text-sm text-ink-2">by Rudi&apos;s vision</p>

@@ -29,9 +29,9 @@ function isActive(pathname: string, href: string) {
 }
 
 export function AppShell({
-  displayName, subtitle, isAdmin, pendingCount = 0, logout, children,
+  displayName, subtitle, isAdmin, pendingCount = 0, markSrc, logout, children,
 }: {
-  displayName: string; subtitle: string; isAdmin: boolean; pendingCount?: number;
+  displayName: string; subtitle: string; isAdmin: boolean; pendingCount?: number; markSrc?: string | null;
   logout: () => Promise<void>; children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -67,7 +67,7 @@ export function AppShell({
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[272px_minmax(0,1fr)]">
       {/* Menu latéral (ordinateur) */}
       <aside className="sticky top-0 hidden h-dvh flex-col gap-7 overflow-y-auto border-r border-line bg-[#081226]/70 px-5 py-7 backdrop-blur lg:flex" aria-label="Navigation">
-        <Brand size={52} />
+        <Brand size={52} markSrc={markSrc} />
         <nav aria-label="Plateforme">
           <ul className="grid gap-1">{NAV.map(sideLink)}</ul>
         </nav>
@@ -104,7 +104,7 @@ export function AppShell({
         {/* En-tête mobile (+ accès administration) */}
         <header className="px-4 pt-[max(18px,env(safe-area-inset-top))] pb-2 lg:hidden">
           <div className="flex items-center justify-between">
-            <Brand />
+            <Brand markSrc={markSrc} />
             {isAdmin && <span className="pill pill-info">Admin</span>}
           </div>
           {isAdmin && (

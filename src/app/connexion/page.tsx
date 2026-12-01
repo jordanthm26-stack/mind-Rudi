@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Monogram } from '@/components/monogram';
 import { LogoFull } from '@/components/logo';
+import { brandAssets } from '@/lib/brand-assets';
 import { getCurrentUser } from '@/lib/auth';
 import { loginAction } from '@/app/actions/auth';
 
@@ -16,6 +17,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="grid justify-items-center gap-3 text-center">
         <LogoFull
           width={340}
+          src={brandAssets().full}
           fallback={
             <>
               <Monogram size={84} />
@@ -30,11 +32,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
       <form action={loginAction} className="card grid gap-4">
         <h1 className="text-xl font-bold">Connexion</h1>
-        {erreur && (
+        {erreur === 'bloque' ? (
+          <p className="notice notice-bad" role="alert">Trop d&apos;essais pour cet email. Réessayez dans 15 minutes.</p>
+        ) : erreur ? (
           <p className="notice notice-bad" role="alert">Email ou mot de passe incorrect. Vérifiez la saisie et réessayez.</p>
-        )}
+        ) : null}
         <label className="field" htmlFor="email">
-          Email du compte famille
+          Email
           <input className="input" id="email" name="email" type="email" autoComplete="email" required />
         </label>
         <label className="field" htmlFor="password">

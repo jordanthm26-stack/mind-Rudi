@@ -1,5 +1,4 @@
 Déposez ici les fichiers officiels du logo MIND by Rudi's vision :
-- logo-complet.png : logo entier (PNG transparent, haute résolution, ~1200 px de large)
-- m.png            : « M » seul, carré (512 x 512 px), pour les en-têtes
-- favicon.ico      : à placer dans src/app/favicon.ico
-Ils remplacent automatiquement le monogramme provisoire.
+- logo-complet.png (ou .jpg / .webp) : logo entier, affiché sur les pages de connexion et d'inscription
+- m.png (ou .svg / .jpg / .webp)     : « M » seul, carré (512 x 512 px), affiché dans les menus
+Ils remplacent automatiquement le monogramme provisoire au déploiement suivant.

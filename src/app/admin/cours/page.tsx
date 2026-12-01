@@ -42,7 +42,7 @@ export default async function AdminCourses() {
           </ul>
         )}
       </div>
-      <form action={createCourseAction} className="card grid gap-3 xl:sticky xl:top-8">
+      <form action={createCourseAction} className="card grid gap-3 xl:sticky xl:top-24">
         <h2 className="text-lg font-bold">Nouveau cours</h2>
         <label className="field" htmlFor="title">Titre du cours
           <input className="input" id="title" name="title" required maxLength={200} placeholder="Ex. : Le mental du compétiteur" />

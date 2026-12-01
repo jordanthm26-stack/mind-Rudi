@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Icon } from '@/components/icons';
+import { brandAssets } from '@/lib/brand-assets';
 import { LogoMark } from '@/components/logo';
 import { getCurrentUser } from '@/lib/auth';
 import { logoutAction } from '@/app/actions/auth';
@@ -13,7 +14,7 @@ export default async function PendingPage() {
   if (!user.family || user.family.status !== 'pending') redirect('/');
   return (
     <main className="mx-auto grid min-h-dvh max-w-[560px] content-center gap-6 px-4 py-10">
-      <div className="flex items-center gap-3"><LogoMark size={48} /><span className="font-[family-name:var(--font-display)] font-bold tracking-[0.32em]">MIND</span></div>
+      <div className="flex items-center gap-3"><LogoMark size={48} src={brandAssets().mark} /><span className="font-[family-name:var(--font-display)] font-bold tracking-[0.32em]">MIND</span></div>
       <div className="card card-live orbit grid gap-4 lg:p-8">
         <Icon name="clock" size={30} className="text-glow" />
         <h1 className="h1">Merci, famille <span className="glow-text">{user.family.familyName}</span></h1>

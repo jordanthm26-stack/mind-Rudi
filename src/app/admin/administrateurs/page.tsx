@@ -40,7 +40,7 @@ export default async function AdminsPage({ searchParams }: { searchParams: Promi
           ))}
         </ul>
       </div>
-      <section className="card grid gap-3 xl:sticky xl:top-8" aria-labelledby="new-a">
+      <section className="card grid gap-3 xl:sticky xl:top-24" aria-labelledby="new-a">
         <h2 id="new-a" className="text-lg font-bold">Nommer un administrateur</h2>
         <p className="text-sm text-ink-2">Un mot de passe provisoire est généré ; la personne le change à sa première connexion.</p>
         <TempPasswordForm action={createAdminAction} submitLabel="Ajouter l'administrateur">

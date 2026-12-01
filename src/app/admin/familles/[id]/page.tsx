@@ -87,7 +87,7 @@ export default async function FamilyCard({ params }: { params: Promise<{ id: str
           ))}
         </section>
 
-        <div className="grid gap-5 xl:sticky xl:top-8">
+        <div className="grid gap-5 xl:sticky xl:top-24">
           <section className="card grid gap-3 border-warn/40" aria-labelledby="notes-t">
             <h2 id="notes-t" className="flex items-center gap-2 text-sm font-semibold text-warn"><Icon name="lock" size={16} />Notes privées · jamais visibles par la famille</h2>
             <form action={addNoteAction} className="grid gap-2">

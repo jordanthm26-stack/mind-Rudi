@@ -27,6 +27,10 @@ try {
     console.log(`Migration appliquée : ${file}`);
   }
 
+  // Ménage : sessions expirées et anciens échecs de connexion.
+  await sql`delete from sessions where expires_at < now()`;
+  await sql`delete from login_failures where at < now() - interval '1 day'`;
+
   // L'administrateur crée lui-même son compte sur /inscription avec l'email ADMIN_EMAIL.
   // Une fois ce compte créé, l'ancien compte provisoire (jamais utilisé) est supprimé.
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();

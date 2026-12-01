@@ -42,6 +42,26 @@ export async function verifyLogin(email: string, password: string) {
   return ok && user ? user.id : null;
 }
 
+const MAX_FAILURES = 8;        // échecs autorisés…
+const FAILURE_WINDOW_MIN = 15; // …par quart d'heure et par email
+
+/** Trop d'échecs récents pour cet email : la connexion est suspendue quelques minutes. */
+export async function loginBlocked(email: string) {
+  const [r] = await sql<{ n: number }[]>`
+    select count(*)::int as n from login_failures
+    where email = ${email.trim().toLowerCase()} and at > now() - make_interval(mins => ${FAILURE_WINDOW_MIN})`;
+  return (r?.n ?? 0) >= MAX_FAILURES;
+}
+
+export async function recordLoginFailure(email: string) {
+  await sql`insert into login_failures (email) values (${email.trim().toLowerCase().slice(0, 320)})`;
+}
+
+/** Déconnecte tous les appareils d'un compte (après un changement de mot de passe). */
+export async function destroyAllSessions(userId: string) {
+  await sql`delete from sessions where user_id = ${userId}`;
+}
+
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString('base64url');
   const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);

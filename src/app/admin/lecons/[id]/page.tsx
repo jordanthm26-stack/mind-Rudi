@@ -18,9 +18,10 @@ export default async function LessonEditor({ params, searchParams }: { params: P
   if (!isUuid(id)) notFound();
   const [lesson] = await sql<{
     id: string; title: string; description: string; duration_min: number | null; status: 'draft' | 'published';
-    video_key: string | null; video_name: string | null; embed_url: string | null; module_title: string; course_id: string; course_title: string;
+    video_key: string | null; video_name: string | null; embed_url: string | null; visible: boolean; module_title: string; course_id: string; course_title: string;
   }[]>`
     select l.id, l.title, l.description, l.duration_min, l.status, l.video_key, l.video_name, l.embed_url,
+           (l.status = 'published' and m.status = 'published' and c.status = 'published') as visible,
            m.title as module_title, c.id as course_id, c.title as course_title
     from lessons l join modules m on m.id = l.module_id join courses c on c.id = m.course_id where l.id = ${id}`;
   if (!lesson) notFound();
@@ -40,7 +41,9 @@ export default async function LessonEditor({ params, searchParams }: { params: P
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="h1">{lesson.title}</h1>
         <span className={`pill ${lesson.status === 'published' ? 'pill-ok' : 'pill-warn'}`}>{lesson.status === 'published' ? 'Publiée' : 'Brouillon'}</span>
-        {lesson.status === 'published' && <Link href={`/cours/${lesson.id}`} className="btn btn-ghost btn-sm">Voir comme une famille</Link>}
+        {lesson.visible
+          ? <Link href={`/cours/${lesson.id}`} className="btn btn-ghost btn-sm">Voir comme une famille</Link>
+          : lesson.status === 'published' && <span className="text-sm text-ink-2">Invisible pour les familles tant que le module et le cours ne sont pas publiés.</span>}
       </div>
       {!storageOk && (
         <p className="notice notice-bad">Le stockage des fichiers n&apos;est pas encore configuré : l&apos;envoi de vidéos et de PDF est désactivé.</p>
@@ -108,7 +111,7 @@ export default async function LessonEditor({ params, searchParams }: { params: P
           </section>
         </div>
 
-        <aside className="grid gap-5 xl:sticky xl:top-8">
+        <aside className="grid gap-5 xl:sticky xl:top-24">
           <form action={updateLessonAction} className="card grid gap-3">
             <h2 className="text-lg font-bold">Informations</h2>
             {sp.ok && <p className="notice notice-ok" role="status">Leçon enregistrée.</p>}

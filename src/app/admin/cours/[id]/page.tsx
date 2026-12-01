@@ -115,7 +115,7 @@ export default async function CourseEditor({ params }: { params: Promise<{ id: s
           ))}
         </div>
 
-        <aside className="grid gap-5 xl:sticky xl:top-8">
+        <aside className="grid gap-5 xl:sticky xl:top-24">
           <form action={createModuleAction} className="card grid gap-3">
             <h2 className="text-lg font-bold">Ajouter un module</h2>
             <input type="hidden" name="courseId" value={course.id} />

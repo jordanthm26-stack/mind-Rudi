@@ -90,7 +90,11 @@ Variables du service web :
 | `ADMIN_EMAIL` | email du formateur. Le compte créé (ou déjà existant) avec cette adresse sur `/inscription` est administrateur |
 | `CONSENT_VERSION` | version de la politique de confidentialité, ex. `2026-11` |
 
-Les migrations s'exécutent automatiquement au démarrage (`npm start`). Le contrôle de santé est `/api/health`.
+Au démarrage (`npm start`), le site applique les migrations puis teste le stockage : la ligne
+`Stockage : OK` (ou `Stockage : ÉCHEC …`) apparaît dans les journaux Railway. Le contrôle de santé est `/api/health`.
+
+> Déploiement automatique : si un push sur `main` ne déclenche rien, l'application GitHub de Railway n'a pas accès
+> au dépôt (Railway → Account Settings → Integrations → GitHub → ajouter le dépôt).
 
 ### Nom de domaine `app.institutmind.com`
 
@@ -109,7 +113,7 @@ puis créer chez le registrar l'enregistrement **CNAME** indiqué par Railway.
   À faire juste après la mise en ligne : tant que ce compte n'existe pas, quiconque connaît l'email pourrait le créer.
 - **Autres administrateurs** : *Administrateurs* → « Nommer un administrateur ». Un mot de passe provisoire s'affiche une fois.
 - **Si plus aucun admin ne peut se connecter** : en base, `update users set role = 'admin' where email = '...';`
-  (ou supprimer tous les admins n'est pas possible : un trigger garde toujours au moins un administrateur).
+  Un trigger garde toujours au moins un administrateur : le dernier ne peut pas être supprimé.
 
 ## Comptes de services (propriété du formateur)
 
@@ -125,6 +129,23 @@ puis créer chez le registrar l'enregistrement **CNAME** indiqué par Railway.
 
 - Données du jeune limitées au prénom et à la progression ; consentement parental horodaté avec sa version.
 - Aucun traceur ; seul cookie : la session (strictement nécessaire).
-- Suppression définitive d'une famille depuis sa fiche admin (compte, progression, notes).
+- Suppression définitive d'un compte depuis « Utilisateurs » ou la fiche famille (compte, progression, notes).
+
+## Sécurité
+
+- Mots de passe hachés (bcrypt), sessions en base (seule l'empreinte du jeton est stockée), cookie `HttpOnly` / `Secure` / `SameSite=Lax`.
+- Connexion suspendue 15 minutes après 8 échecs sur un même email (`login_failures`).
+- Changer son mot de passe déconnecte tous les autres appareils.
+- 30 inscriptions en ligne par heure au maximum ; champ piège anti-robots ; validation de chaque famille par l'admin.
+- Vidéos et documents privés : accès par URL signée de courte durée, délivrée après contrôle des droits.
+- Contenus interactifs affichés dans un cadre isolé (`sandbox`), liens `https` uniquement.
+
+## Vérification avant mise en ligne
+
+Pas encore de suite de tests automatisée dans le dépôt. La vérification du 1er décembre 2026 a été faite avec un
+script de parcours (Playwright) sur une base neuve : accès anonyme, inscription admin et famille, validation,
+droits famille / admin, brouillons, cloisonnement par cohorte, progression, limitation des connexions,
+changement de mot de passe, suppression de compte, et affichage sans débordement de 360 à 1920 px.
+À ajouter : ces mêmes parcours en tests versionnés, et un test d'envoi de fichier sur le stockage réel.
 - Base et fichiers hébergés en Europe (choisir la région EU pour chaque service Railway).
 - Pages Confidentialité, CGV et Mentions légales prévues : textes à rédiger et faire valider.

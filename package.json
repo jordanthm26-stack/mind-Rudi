@@ -9,10 +9,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "node scripts/migrate.mjs && next start -p ${PORT:-3000}",
+    "start": "node scripts/migrate.mjs && (node scripts/check-storage.mjs || true) && exec next start -p ${PORT:-3000}",
     "migrate": "node scripts/migrate.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/",
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {

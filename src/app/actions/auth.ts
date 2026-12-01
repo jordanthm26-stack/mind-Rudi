@@ -3,13 +3,19 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { sql } from '@/lib/db';
-import { createSession, destroySession, getCurrentUser, hashPassword, verifyLogin } from '@/lib/auth';
+import {
+  createSession, destroyAllSessions, destroySession, getCurrentUser, hashPassword, loginBlocked, recordLoginFailure, verifyLogin,
+} from '@/lib/auth';
 
 export async function loginAction(formData: FormData) {
-  const email = String(formData.get('email') ?? '');
-  const password = String(formData.get('password') ?? '');
+  const email = String(formData.get('email') ?? '').slice(0, 320);
+  const password = String(formData.get('password') ?? '').slice(0, 200);
+  if (email && (await loginBlocked(email))) redirect('/connexion?erreur=bloque');
   const userId = email && password ? await verifyLogin(email, password) : null;
-  if (!userId) redirect('/connexion?erreur=identifiants');
+  if (!userId) {
+    if (email) await recordLoginFailure(email);
+    redirect('/connexion?erreur=identifiants');
+  }
   await createSession(userId);
   redirect('/');
 }
@@ -54,6 +60,9 @@ export async function changePasswordAction(formData: FormData) {
   if (next !== String(formData.get('confirm') ?? '')) redirect(`${back}?erreur=different`);
   if (!(await verifyLogin(user.email, current))) redirect(`${back}?erreur=actuel`);
   await sql`update users set password_hash = ${await hashPassword(next)} where id = ${user.id}`;
+  // Sécurité : tous les appareils sont déconnectés, puis celui-ci est reconnecté.
+  await destroyAllSessions(user.id);
+  await createSession(user.id);
   redirect(`${back}?ok=motdepasse`);
 }
 
@@ -117,6 +126,11 @@ export async function signupAction(_prev: SignupState, formData: FormData): Prom
   const [exists] = await sql`select 1 from users where email = ${d.email}`;
   if (exists) return { error: 'Un compte existe déjà avec cet email. Connectez-vous, ou écrivez à contact@institutmind.com.' };
 
+  // Garde-fou contre les inscriptions automatisées : 30 inscriptions en ligne par heure au maximum.
+  const [recent] = await sql<{ n: number }[]>`
+    select count(*)::int as n from families where self_registered and created_at > now() - interval '1 hour'`;
+  if ((recent?.n ?? 0) >= 30) return { error: 'Trop d’inscriptions en ce moment. Réessayez dans une heure.' };
+
   const hash = await hashPassword(d.password);
   const userId = await sql.begin(async (tx) => {
     const [u] = await tx<{ id: string }[]>`
@@ -125,7 +139,8 @@ export async function signupAction(_prev: SignupState, formData: FormData): Prom
              values (${u!.id}, ${d.familyName}, ${d.childFirstName}, now(), ${process.env.CONSENT_VERSION ?? '2026-11'}, 'pending', true, null)`;
     await tx`insert into audit_log (actor_id, action, target) values (${u!.id}, 'family.signup', ${d.email})`;
     return u!.id;
-  });
+  }).catch(() => null);
+  if (!userId) return { error: 'Un compte existe déjà avec cet email. Connectez-vous.' };
   await createSession(userId);
   redirect('/en-attente');
 }
